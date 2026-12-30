@@ -4,7 +4,6 @@ import {
   Link2,
   Check,
   Plus,
-  MessageSquare,
   ExternalLink,
   CheckCircle2,
   Clock,
@@ -29,7 +28,7 @@ export default function DeliverableCard({
   const latestVersion =
     deliverable.versions &&
     deliverable.versions[deliverable.versions.length - 1];
-  const openPinsCount = latestVersion?.pins.filter((p) => !p.resolved).length;
+  // const openPinsCount = latestVersion?.pins.filter((p) => !p.resolved).length;
   const reviewPath = `/${agencySlug}/review/${deliverable.id}`;
 
   const handleCopyLink = () => {
@@ -171,19 +170,19 @@ export default function DeliverableCard({
               <span>{deliverable.status}</span>
             </span>
 
-            <div className="flex items-center gap-1 text-xs font-medium text-slate-500">
+            {/* <div className="flex items-center gap-1 text-xs font-medium text-slate-500">
               <MessageSquare className="h-3.5 w-3.5 text-slate-400" />
               <span>
                 {openPinsCount} {openPinsCount === 1 ? "pin" : "pins"}
               </span>
-            </div>
+            </div> */}
           </div>
 
-          <p className="mt-2.5 text-xs text-slate-500 line-clamp-1">
+          {/* <p className="mt-2.5 text-xs text-slate-500 line-clamp-1">
             {deliverable.status === "Approved" && deliverable.approvedAt
               ? `Signed off by ${deliverable.approvedBy} · ${deliverable.approvedAt}`
               : `v${latestVersion?.versionNumber}: ${latestVersion?.releaseNote}`}
-          </p>
+          </p> */}
         </div>
 
         {/* Action Buttons */}

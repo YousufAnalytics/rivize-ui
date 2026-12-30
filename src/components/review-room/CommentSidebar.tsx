@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -28,16 +28,17 @@ export default function CommentSidebar({
   const [filter, setFilter] = useState<CommentFilter>("all");
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
 
-  const openCount = version.pins.filter((p) => !p.resolved).length;
-  const resolvedCount = version.pins.filter((p) => p.resolved).length;
+  const pins = version.pins ?? [];
+  const openCount = pins.filter((p) => !p.resolved).length;
+  const resolvedCount = pins.filter((p) => p.resolved).length;
 
-  const filteredPins = version.pins.filter((pin) => {
+  const filteredPins = pins.filter((pin) => {
     if (filter === "open") return !pin.resolved;
     if (filter === "resolved") return pin.resolved;
     return true;
   });
 
-  const handleReplySubmit = (e: React.FormEvent, pinId: string) => {
+  const handleReplySubmit = (e: FormEvent<HTMLFormElement>, pinId: string) => {
     e.preventDefault();
     const text = (replyDrafts[pinId] || "").trim();
     if (!text) return;
@@ -63,7 +64,7 @@ export default function CommentSidebar({
         <div className="flex items-center gap-1.5">
           {(
             [
-              { id: "all", label: `All (${version.pins.length})` },
+              { id: "all", label: `All (${pins.length})` },
               { id: "open", label: `Open (${openCount})` },
               { id: "resolved", label: `Resolved (${resolvedCount})` },
             ] as const
@@ -88,6 +89,8 @@ export default function CommentSidebar({
       <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
         {filteredPins.map((pin) => {
           const isSelected = selectedPinId === pin.id;
+          const replies = pin.replies ?? [];
+
           return (
             <div
               key={pin.id}
@@ -157,15 +160,15 @@ export default function CommentSidebar({
               </p>
 
               {/* Replies */}
-              {pin.replies.length > 0 && (
+              {replies.length > 0 && (
                 <div className="mt-3 space-y-2 border-l-2 border-indigo-200 pl-3">
-                  {pin.replies.map((rep) => (
+                  {replies.map((rep) => (
                     <div key={rep.id} className="text-xs">
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-slate-800">
                           {rep.author}
                         </span>
-                        <span className="rounded bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-500">
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                           {rep.role}
                         </span>
                         <span className="text-[10px] text-slate-400">

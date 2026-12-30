@@ -23,13 +23,34 @@ export interface ClientAccount {
   createdAt?: string;
 }
 
+export interface PinReply {
+  id: string;
+  author: string;
+  role: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface Pin {
+  id: string;
+  pinNumber: number;
+  author: string;
+  text: string;
+  createdAt: string;
+  resolved: boolean;
+  replies: PinReply[];
+  // Optional coordinates if used on the image canvas:
+  x?: number;
+  y?: number;
+}
+
 export interface DeliverableVersion {
   id: string;
   versionNumber: number;
   imageUrl: string;
   releaseNote: string;
   createdAt: string;
-  pins:number
+  pins:Pin[]
 }
 
 export interface Deliverable {

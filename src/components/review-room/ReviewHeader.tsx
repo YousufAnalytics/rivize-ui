@@ -35,10 +35,11 @@ export default function ReviewHeader({
   onOpenApproveModal,
 }: ReviewHeaderProps) {
   const agencyDisplay = formatSlugToTitle(agencySlug);
-  const latestVersion = deliverable.versions[deliverable.versions.length - 1];
+  const versions = deliverable.versions ?? [];
+  const latestVersion = versions[versions.length - 1] ?? selectedVersion;
   const isLatestVersion = selectedVersion.id === latestVersion.id;
   const isApproved = deliverable.status === "Approved";
-  const canCompare = deliverable.versions.length > 1;
+  const canCompare = versions.length > 1;
   const isFinalRound =
     latestVersion.versionNumber >= deliverable.maxRounds && !isApproved;
 
@@ -78,7 +79,7 @@ export default function ReviewHeader({
         {/* Center: Version Switcher & Compare Toggle */}
         <div className="flex items-center gap-2 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center border-t sm:border-t-0 border-slate-100 pt-2 sm:pt-0">
           <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-            {deliverable.versions.map((v) => {
+            {versions.map((v) => {
               const active = v.id === selectedVersion.id;
               const locked = v.id !== latestVersion.id;
               return (

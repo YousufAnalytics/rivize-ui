@@ -50,7 +50,7 @@ export default function UploadVersionModal({
   const [fileName, setFileName] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [, setIsUploading] = useState(false);
 
   if (!isOpen) return null;
 
@@ -61,10 +61,6 @@ export default function UploadVersionModal({
     setPreviewUrl(URL.createObjectURL(file)); // Instant local preview (no base64!)
   };
 
-  // 2. For <input type="file" onChange={handleFileChange} />
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    processFile(e.target.files?.[0]);
-  };
   // Generates a polished sample revision graphic if user clicks "Use Sample Artwork" during a quick demo
   const useSampleGraphic = () => {
     const sampleSvg = `data:image/svg+xml;utf8,${encodeURIComponent(`

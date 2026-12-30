@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import WorkspacePage from "./pages/WorkspacePage";
 import "./App.css";
 import AgencyLayout from "./layouts/AgencyLayout";
 import DeliverablesPage from "./pages/DeliverablesPage";
@@ -11,14 +10,6 @@ import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import ClientReviewRoom from "./pages/ClientReviewRoom";
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const token = localStorage.getItem("revise_token");
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
-  return <>{children}</>;
-};
-
 function App() {
   return (
     <BrowserRouter>
@@ -26,14 +17,6 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route
-          path="/workspace"
-          element={
-            <ProtectedRoute>
-              <WorkspacePage />
-            </ProtectedRoute>
-          }
-        />
 
         {/* Public Client Room Route (must be above /:agencySlug) */}
         <Route path="/client-room/:token" element={<ClientReviewRoom />} />
