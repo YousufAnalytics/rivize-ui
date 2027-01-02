@@ -1,6 +1,16 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Columns2, Eye, MapPin, Send, User, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Columns2,
+  Eye,
+  MapPin,
+  Send,
+  User,
+  X,
+} from "lucide-react";
 
 type Viewer = {
   viewerKey: string;
@@ -67,6 +77,9 @@ export default function ClientReviewRoom() {
     null,
   );
   const [activePinId, setActivePinId] = useState<string | null>(null);
+
+  // Mobile comments drawer collapse state
+  const [commentsOpen, setCommentsOpen] = useState(true);
 
   useEffect(() => {
     if (!token) {
@@ -183,6 +196,7 @@ export default function ClientReviewRoom() {
       y: Math.max(0, Math.min(100, Number(y.toFixed(2)))),
     });
     setActivePinId(null);
+    setCommentsOpen(true);
   };
 
   const handleSubmitComment = async (e: FormEvent<HTMLFormElement>) => {
@@ -379,225 +393,261 @@ export default function ClientReviewRoom() {
       {/* Main Split View: Preview + Comments */}
       <div className="flex flex-1 flex-col lg:flex-row min-h-0 overflow-hidden">
         {/* Preview Area */}
-        <main className="flex-1 flex flex-col items-center justify-center p-3 lg:p-6 overflow-auto gap-3">
-          {!activeVersion ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-8 py-12 text-center text-sm text-slate-500">
-              No preview image found for this deliverable.
-            </div>
-          ) : compareMode && compareVersion ? (
-            /* Side-by-Side Compare View */
-            <div className="grid w-full max-w-5xl grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 px-1">
-                  <span>v{compareVersion.versionNumber} (Previous)</span>
-                  {compareVersion.uploadedAt && (
-                    <span className="font-normal text-slate-400">
-                      {compareVersion.uploadedAt}
-                    </span>
-                  )}
+        <main className="flex-1 overflow-y-auto p-3 lg:p-6">
+          <div className="flex min-h-full w-full flex-col items-center justify-start lg:justify-center gap-3">
+            {!activeVersion ? (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white px-8 py-12 text-center text-sm text-slate-500">
+                No preview image found for this deliverable.
+              </div>
+            ) : compareMode && compareVersion ? (
+              /* Side-by-Side Compare View */
+              <div className="grid w-full max-w-5xl grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-600 px-1">
+                    <span>v{compareVersion.versionNumber} (Previous)</span>
+                    {compareVersion.uploadedAt && (
+                      <span className="font-normal text-slate-400">
+                        {compareVersion.uploadedAt}
+                      </span>
+                    )}
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+                    <img
+                      src={compareVersion.imageUrl}
+                      alt={`Version ${compareVersion.versionNumber}`}
+                      className="w-full max-h-[68dvh] rounded-lg object-contain"
+                    />
+                  </div>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
-                  <img
-                    src={compareVersion.imageUrl}
-                    alt={`Version ${compareVersion.versionNumber}`}
-                    className="w-full max-h-[68dvh] rounded-lg object-contain"
-                  />
+
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold text-indigo-700 px-1">
+                    <span>
+                      v{activeVersion.versionNumber}
+                      {activeVersion.id === latestVersion?.id
+                        ? " (Latest)"
+                        : ""}
+                    </span>
+                    {activeVersion.uploadedAt && (
+                      <span className="font-normal text-slate-400">
+                        {activeVersion.uploadedAt}
+                      </span>
+                    )}
+                  </div>
+                  <div className="rounded-xl border-2 border-indigo-400 bg-white p-1.5 shadow-sm">
+                    <img
+                      src={activeVersion.imageUrl}
+                      alt={`Version ${activeVersion.versionNumber}`}
+                      className="w-full max-h-[68dvh] rounded-lg object-contain"
+                    />
+                  </div>
                 </div>
               </div>
-
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold text-indigo-700 px-1">
-                  <span>
-                    v{activeVersion.versionNumber}
-                    {activeVersion.id === latestVersion?.id ? " (Latest)" : ""}
-                  </span>
-                  {activeVersion.uploadedAt && (
-                    <span className="font-normal text-slate-400">
-                      {activeVersion.uploadedAt}
-                    </span>
-                  )}
-                </div>
-                <div className="rounded-xl border-2 border-indigo-400 bg-white p-1.5 shadow-sm">
+            ) : (
+              /* Single Pinnable View */
+              <>
+                <div className="relative inline-block shrink-0 select-none rounded-xl border border-slate-200 bg-white shadow-sm">
                   <img
                     src={activeVersion.imageUrl}
-                    alt={`Version ${activeVersion.versionNumber}`}
-                    className="w-full max-h-[68dvh] rounded-lg object-contain"
+                    alt={room.title || `Version ${activeVersion.versionNumber}`}
+                    draggable={false}
+                    onClick={handleImageClick}
+                    className={`block max-w-full h-auto w-auto cursor-crosshair rounded-xl lg:max-h-[72dvh] ${
+                      commentsOpen ? "max-h-[38dvh]" : "max-h-[70dvh]"
+                    }`}
                   />
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* Single Pinnable View */
-            <>
-              <div className="relative inline-block shrink-0 select-none rounded-xl border border-slate-200 bg-white shadow-sm">
-                <img
-                  src={activeVersion.imageUrl}
-                  alt={room.title || `Version ${activeVersion.versionNumber}`}
-                  draggable={false}
-                  onClick={handleImageClick}
-                  className="block max-h-[38dvh] lg:max-h-[72dvh] max-w-full h-auto w-auto cursor-crosshair rounded-xl"
-                />
 
-                {/* Transparent Hollow-Ring Pins */}
-                {pinnedComments.map((c, index) => {
-                  const isSelected = activePinId === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActivePinId(c.id);
-                        setDraftPin(null);
-                      }}
-                      style={{ left: `${c.pinX}%`, top: `${c.pinY}%` }}
-                      title={`${c.authorName}: ${c.body}`}
-                      className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 bg-transparent shadow-sm transition-transform ${
-                        isSelected
-                          ? "scale-125 border-indigo-500 z-20 ring-4 ring-indigo-300/60"
-                          : "border-white/90 ring-1 ring-slate-900/50 hover:scale-110 hover:border-indigo-400 z-10"
-                      }`}
-                    >
-                      <span
-                        className={`absolute -top-2 -right-2 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white shadow ${
+                  {/* Transparent Hollow-Ring Pins */}
+                  {pinnedComments.map((c, index) => {
+                    const isSelected = activePinId === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActivePinId(c.id);
+                          setDraftPin(null);
+                          setCommentsOpen(true);
+                        }}
+                        style={{ left: `${c.pinX}%`, top: `${c.pinY}%` }}
+                        title={`${c.authorName}: ${c.body}`}
+                        className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 bg-transparent shadow-sm transition-transform ${
                           isSelected
-                            ? "bg-indigo-600"
-                            : "bg-slate-900/85 group-hover:bg-indigo-600"
+                            ? "scale-125 border-indigo-500 z-20 ring-4 ring-indigo-300/60"
+                            : "border-white/90 ring-1 ring-slate-900/50 hover:scale-110 hover:border-indigo-400 z-10"
                         }`}
                       >
-                        {index + 1}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span
+                          className={`absolute -top-2 -right-2 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white shadow ${
+                            isSelected
+                              ? "bg-indigo-600"
+                              : "bg-slate-900/85 group-hover:bg-indigo-600"
+                          }`}
+                        >
+                          {index + 1}
+                        </span>
+                      </button>
+                    );
+                  })}
 
-                {/* Draft Pin */}
-                {draftPin && (
-                  <div
-                    style={{ left: `${draftPin.x}%`, top: `${draftPin.y}%` }}
-                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-30 h-7 w-7 rounded-full border-2 border-indigo-500 bg-transparent shadow-sm ring-4 ring-indigo-300/60 animate-pulse"
-                  />
-                )}
-              </div>
-
-              {(activeVersion.releaseNote || activeVersion.uploadedAt) && (
-                <div className="flex flex-wrap items-center justify-center gap-2 rounded-full bg-white/90 border border-slate-200 px-3.5 py-1 text-xs text-slate-600 shadow-sm">
-                  <span className="font-semibold text-slate-800">
-                    v{activeVersion.versionNumber}
-                  </span>
-                  {activeVersion.releaseNote && (
-                    <span>— {activeVersion.releaseNote}</span>
-                  )}
-                  {activeVersion.uploadedAt && (
-                    <span className="text-slate-400">
-                      ({activeVersion.uploadedAt})
-                    </span>
+                  {/* Draft Pin */}
+                  {draftPin && (
+                    <div
+                      style={{ left: `${draftPin.x}%`, top: `${draftPin.y}%` }}
+                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-30 h-7 w-7 rounded-full border-2 border-indigo-500 bg-transparent shadow-sm ring-4 ring-indigo-300/60 animate-pulse"
+                    />
                   )}
                 </div>
-              )}
-            </>
-          )}
+
+                {(activeVersion.releaseNote || activeVersion.uploadedAt) && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 rounded-full bg-white/90 border border-slate-200 px-3.5 py-1 text-xs text-slate-600 shadow-sm">
+                    <span className="font-semibold text-slate-800">
+                      v{activeVersion.versionNumber}
+                    </span>
+                    {activeVersion.releaseNote && (
+                      <span>— {activeVersion.releaseNote}</span>
+                    )}
+                    {activeVersion.uploadedAt && (
+                      <span className="text-slate-400">
+                        ({activeVersion.uploadedAt})
+                      </span>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </main>
 
-        {/* User-Specific Comments Sidebar */}
-        <aside className="flex h-[45dvh] lg:h-full w-full lg:w-[380px] shrink-0 flex-col border-t lg:border-t-0 lg:border-l border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">
-            Comments ({comments.length})
-          </div>
+        {/* User-Specific Comments Sidebar (collapsible on mobile) */}
+        <aside
+          className={`flex w-full lg:w-[380px] lg:h-full shrink-0 flex-col border-t lg:border-t-0 lg:border-l border-slate-200 bg-white transition-all duration-200 ${
+            commentsOpen ? "h-[36dvh]" : "h-auto"
+          }`}
+        >
+          {/* Header — clickable on mobile to collapse/expand */}
+          <button
+            type="button"
+            onClick={() => setCommentsOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between border-b border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-900 lg:pointer-events-none"
+          >
+            <span>Comments ({comments.length})</span>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 lg:hidden">
+              {commentsOpen ? (
+                <>
+                  <span>Hide</span>
+                  <ChevronDown className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  <span>Show</span>
+                  <ChevronUp className="h-4 w-4" />
+                </>
+              )}
+            </span>
+          </button>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            {comments.length === 0 ? (
-              <p className="text-center text-xs text-slate-400 py-8">
-                Click on the image to place a pin, or write a comment below.
-              </p>
-            ) : (
-              comments.map((c) => {
-                const isMe = c.authorKey === currentViewerKey;
-                const pinNum = getPinNumber(c.id);
-                const isSelected = activePinId === c.id;
+          {/* Body & Input — hidden on mobile when collapsed, always visible on desktop */}
+          <div
+            className={`flex-1 flex-col min-h-0 ${
+              commentsOpen ? "flex" : "hidden lg:flex"
+            }`}
+          >
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {comments.length === 0 ? (
+                <p className="text-center text-xs text-slate-400 py-8">
+                  Click on the image to place a pin, or write a comment below.
+                </p>
+              ) : (
+                comments.map((c) => {
+                  const isMe = c.authorKey === currentViewerKey;
+                  const pinNum = getPinNumber(c.id);
+                  const isSelected = activePinId === c.id;
 
-                return (
-                  <div
-                    key={c.id}
-                    onClick={() => {
-                      if (pinNum !== null) {
-                        setActivePinId(c.id);
-                        setCompareMode(false);
-                      }
-                    }}
-                    className={`rounded-xl border p-3 transition-colors ${
-                      pinNum !== null ? "cursor-pointer" : ""
-                    } ${
-                      isSelected
-                        ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200"
-                        : isMe
-                          ? "ml-4 border-indigo-200 bg-indigo-50/50"
-                          : "mr-4 border-slate-200 bg-slate-50"
-                    }`}
-                  >
-                    <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-                        {pinNum !== null ? (
-                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
-                            {pinNum}
-                          </span>
-                        ) : (
-                          <User className="h-3 w-3 text-slate-500" />
-                        )}
-                        {isMe ? `${c.authorName} (You)` : c.authorName}
-                      </span>
-                      <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate-600">
-                        {c.authorRole}
-                      </span>
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => {
+                        if (pinNum !== null) {
+                          setActivePinId(c.id);
+                          setCompareMode(false);
+                        }
+                      }}
+                      className={`rounded-xl border p-3 transition-colors ${
+                        pinNum !== null ? "cursor-pointer" : ""
+                      } ${
+                        isSelected
+                          ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200"
+                          : isMe
+                            ? "ml-4 border-indigo-200 bg-indigo-50/50"
+                            : "mr-4 border-slate-200 bg-slate-50"
+                      }`}
+                    >
+                      <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                          {pinNum !== null ? (
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+                              {pinNum}
+                            </span>
+                          ) : (
+                            <User className="h-3 w-3 text-slate-500" />
+                          )}
+                          {isMe ? `${c.authorName} (You)` : c.authorName}
+                        </span>
+                        <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate-600">
+                          {c.authorRole}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-800 whitespace-pre-wrap">
+                        {c.body}
+                      </p>
                     </div>
-                    <p className="text-sm text-slate-800 whitespace-pre-wrap">
-                      {c.body}
-                    </p>
-                  </div>
-                );
-              })
-            )}
-          </div>
+                  );
+                })
+              )}
+            </div>
 
-          <div className="border-t border-slate-200 p-3 space-y-2">
-            {draftPin && (
-              <div className="flex items-center justify-between rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1.5 text-xs text-indigo-800">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <MapPin className="h-3.5 w-3.5 text-indigo-600" />
-                  Pin placed ({draftPin.x}%, {draftPin.y}%)
-                </span>
+            <div className="border-t border-slate-200 p-3 space-y-2">
+              {draftPin && (
+                <div className="flex items-center justify-between rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1.5 text-xs text-indigo-800">
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <MapPin className="h-3.5 w-3.5 text-indigo-600" />
+                    Pin placed ({draftPin.x}%, {draftPin.y}%)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDraftPin(null)}
+                    className="rounded p-0.5 hover:bg-indigo-100 text-indigo-600"
+                    title="Remove pin"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmitComment} className="flex gap-2">
+                <input
+                  type="text"
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder={
+                    draftPin
+                      ? "Describe the change at this pin..."
+                      : "Write a comment..."
+                  }
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
                 <button
-                  type="button"
-                  onClick={() => setDraftPin(null)}
-                  className="rounded p-0.5 hover:bg-indigo-100 text-indigo-600"
-                  title="Remove pin"
+                  type="submit"
+                  disabled={submitting || !commentText.trim()}
+                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <Send className="h-3.5 w-3.5" />
+                  <span>Send</span>
                 </button>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmitComment} className="flex gap-2">
-              <input
-                type="text"
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder={
-                  draftPin
-                    ? "Describe the change at this pin..."
-                    : "Write a comment..."
-                }
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={submitting || !commentText.trim()}
-                className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>Send</span>
-              </button>
-            </form>
+              </form>
+            </div>
           </div>
         </aside>
       </div>
