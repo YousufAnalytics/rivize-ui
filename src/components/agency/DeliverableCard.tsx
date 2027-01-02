@@ -82,21 +82,21 @@ export default function DeliverableCard({
     },
   }[deliverable.status];
 
-  const handleGenerateLink = async (
-    e: React.MouseEvent,
-    deliverableId: string,
-  ) => {
-    e.stopPropagation();
-    const res = await fetch(`/api/deliverables/${deliverableId}/client-room`, {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    const fullUrl = `${window.location.origin}${data.url}`;
-    await navigator.clipboard.writeText(fullUrl);
-    // Trigger your toast notification here ("Client link copied!")
-  };
+  // const handleGenerateLink = async (
+  //   e: React.MouseEvent,
+  //   deliverableId: string,
+  // ) => {
+  //   e.stopPropagation();
+  //   const res = await fetch(`/api/deliverables/${deliverableId}/client-room`, {
+  //     method: "POST",
+  //     credentials: "include",
+  //   });
+  //   if (!res.ok) return;
+  //   const data = await res.json();
+  //   const fullUrl = `${window.location.origin}${data.url}`;
+  //   await navigator.clipboard.writeText(fullUrl);
+  //   // Trigger your toast notification here ("Client link copied!")
+  // };
 
   const handleOpenClientRoom = async (
     e: React.MouseEvent<HTMLButtonElement>,
