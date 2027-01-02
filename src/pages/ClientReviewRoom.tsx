@@ -377,7 +377,7 @@ export default function ClientReviewRoom() {
       )}
 
       {/* Main Split View: Preview + Comments */}
-      <div className="flex-1 flex flex-col items-center justify-start lg:justify-center p-3 lg:p-6 overflow-auto gap-3">
+      <div className="flex flex-1 flex-col lg:flex-row min-h-0 overflow-hidden">
         {/* Preview Area */}
         <main className="flex-1 flex flex-col items-center justify-center p-3 lg:p-6 overflow-auto gap-3">
           {!activeVersion ? (
@@ -429,13 +429,13 @@ export default function ClientReviewRoom() {
           ) : (
             /* Single Pinnable View */
             <>
-              <div className="relative inline-block my-auto shrink-0 select-none rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="relative inline-block shrink-0 select-none rounded-xl border border-slate-200 bg-white shadow-sm">
                 <img
                   src={activeVersion.imageUrl}
                   alt={room.title || `Version ${activeVersion.versionNumber}`}
                   draggable={false}
                   onClick={handleImageClick}
-                  className="block max-h-[46dvh] lg:max-h-[72dvh] max-w-full h-auto w-auto cursor-crosshair rounded-xl"
+                  className="block max-h-[38dvh] lg:max-h-[72dvh] max-w-full h-auto w-auto cursor-crosshair rounded-xl"
                 />
 
                 {/* Transparent Hollow-Ring Pins */}
