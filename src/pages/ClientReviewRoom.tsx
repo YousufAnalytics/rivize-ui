@@ -173,7 +173,7 @@ export default function ClientReviewRoom() {
 
   const canCompare = versions.length > 1;
 
-  const handleImageClick = (e: MouseEvent<HTMLDivElement>) => {
+  const handleImageClick = (e: MouseEvent<HTMLImageElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -429,15 +429,13 @@ export default function ClientReviewRoom() {
           ) : (
             /* Single Pinnable View */
             <>
-              <div
-                onClick={handleImageClick}
-                className="relative inline-block cursor-crosshair select-none rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden"
-              >
+              <div className="relative inline-block shrink-0 select-none rounded-xl border border-slate-200 bg-white shadow-sm">
                 <img
                   src={activeVersion.imageUrl}
                   alt={room.title || `Version ${activeVersion.versionNumber}`}
                   draggable={false}
-                  className="block max-h-[46dvh] lg:max-h-[72dvh] max-w-full w-auto object-contain"
+                  onClick={handleImageClick}
+                  className="block max-h-[46dvh] lg:max-h-[72dvh] max-w-full h-auto w-auto cursor-crosshair rounded-xl"
                 />
 
                 {/* Transparent Hollow-Ring Pins */}
